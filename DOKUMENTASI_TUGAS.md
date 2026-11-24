@@ -1,0 +1,37 @@
+# Materi & Jawaban Teori Tugas Pemrograman Visual (PTM 7)
+
+---
+
+## 1. Pengertian Navigasi Mobile dan Jenis-Jenis Navigator
+
+Berbeda dengan aplikasi berbasis web yang secara alami memanfaatkan URL dan riwayat peramban (*browser history*) untuk berpindah antar halaman, sistem operasi mobile tidak menyediakan mekanisme perpindahan layar bawaan secara otomatis. Oleh karena itu, aplikasi yang dibangun menggunakan React Native membutuhkan pustaka sistem navigasi untuk mengelola perpindahan layar sekaligus menjaga pengalaman pengguna tetap terasa asli (*native*) pada perangkat bergerak. Sistem navigasi ini berperan menangani penumpukan layar (*screen stack*) agar layar baru muncul di atas layar sebelumnya dan dapat ditutup kembali, mengatur animasi transisi serta gestur usap (*swipe back*) khas Android maupun iOS, menangani fungsi tombol kembali fisik atau sistem pada Android, serta memelihara state setiap layar saat pengguna berpindah halaman.
+
+Dalam pengembangan aplikasi mobile dengan React Native, terdapat tiga jenis navigator utama yang digunakan sesuai dengan kebutuhan alur antarmuka aplikasi:
+* **Stack Navigator**: Navigator ini bekerja dengan konsep tumpukan kartu (*last-in, first-out*), di mana setiap layar baru yang dibuka akan ditumpuk di atas layar sebelumnya dan secara otomatis menyediakan tombol kembali pada bagian header untuk menutup layar teratas tersebut. Contoh penerapannya dalam aplikasi mobile adalah alur perpindahan dari halaman Daftar Produk menuju halaman Detail Produk, atau dari halaman Login menuju halaman Beranda setelah proses autentikasi berhasil.
+* **Tab Navigator (Bottom Tabs)**: Navigator ini menyediakan bilah menu navigasi yang umumnya terletak di bagian bawah layar sehingga pengguna dapat berpindah secara cepat antar bagian utama aplikasi yang memiliki kedudukan sejajar tanpa menumpuk riwayat layar. Contoh penerapannya dapat ditemukan pada aplikasi e-commerce atau pemesanan makanan yang menampilkan menu tab utama seperti Beranda, Katalog, Keranjang, dan Profil di bagian bawah layar.
+* **Drawer Navigator**: Navigator ini menghadirkan panel menu navigasi tersembunyi yang dapat digeser keluar dari sisi kiri layar untuk menampilkan daftar rute atau kategori aplikasi. Contoh penerapannya sangat ideal untuk aplikasi yang memiliki banyak sekali menu atau sub-kategori—seperti aplikasi pengelolaan email, sistem informasi akademik, atau dasbor administrasi—agar tampilan layar utama tetap bersih dan lapang.
+
+---
+
+## 2. Perbedaan React Navigation dan Expo Router
+
+Meskipun Expo Router dibangun di atas fondasi React Navigation, keduanya memiliki filosofi perancangan arsitektur rute yang sangat berbeda. React Navigation menggunakan pendekatan berbasis konfigurasi kode (*code-based*), sedangkan Expo Router mengadopsi pendekatan berbasis struktur berkas dan direktori (*file-based routing*).
+
+* **Pendekatan Navigasi dan Pendefinisian Rute**: Pada React Navigation, pengembang harus merancang seluruh struktur navigator secara eksplisit dan mendaftarkan setiap layar satu per satu di dalam kode menggunakan komponen seperti `<Stack.Screen>` yang dibungkus oleh `<NavigationContainer>`. Sebaliknya, pada Expo Router, pendefinisian rute tidak ditulis secara manual di dalam file konfigurasi, melainkan terbentuk secara otomatis berdasarkan hierarki folder dan berkas yang dibuat di dalam direktori `app/`.
+* **Struktur File dan Dukungan URL**: Struktur folder pada React Navigation bersifat bebas karena hubungan antar halaman ditentukan sepenuhnya oleh kode pendaftaran rute. Pada Expo Router, penempatan berkas di dalam folder `app/` terikat langsung dengan alamat rute aplikasi, sehingga setiap layar otomatis memiliki jalur URL (*URL path*) yang langsung mendukung fitur deep linking tanpa perlu pengaturan tambahan.
+* **Cara Berpindah Halaman**: Dalam React Navigation, perpindahan antar layar dilakukan secara imperatif dengan memanggil metode dari objek `navigation`, seperti `navigation.navigate('Detail', params)` untuk membuka layar dan `navigation.goBack()` untuk kembali. Sementara itu, Expo Router menyediakan cara perpindahan deklaratif menggunakan komponen `<Link>` maupun cara imperatif melalui objek router seperti `router.push()` untuk berpindah layar dan `router.back()` untuk kembali ke layar sebelumnya.
+
+Expo Router disebut menggunakan pendekatan *file-based routing* karena setiap berkas dan sub-folder yang diletakkan di dalam direktori `app/` secara otomatis dipetakan menjadi jalur rute navigasi aplikasi, serupa dengan mekanisme kerja kerangka kerja web modern seperti Next.js. Dengan mekanisme ini, pengembang cukup membuat atau memindahkan berkas halaman di dalam struktur folder untuk mengatur alur navigasi tanpa harus mengelola daftar rute secara manual di satu berkas pusat.
+
+---
+
+## 3. Fungsi Struktur Folder dan Berkas pada Expo Router
+
+Di dalam ekosistem Expo Router, tata letak direktori bukan sekadar pengelompokan kode untuk kerapian, melainkan representasi langsung dari peta navigasi aplikasi. Setiap folder dan berkas khusus di dalamnya memiliki peran spesifik dalam membentuk hierarki tampilan dan jalur akses halaman:
+
+* **Folder `app/`**: Merupakan direktori induk khusus yang dipindai oleh Expo Router untuk mengenali seluruh layar (*screens*) dan tata letak (*layouts*) aplikasi. Semua berkas halaman yang ditempatkan di dalam direktori ini secara otomatis didaftarkan sebagai rute yang dapat diakses oleh pengguna.
+* **Berkas `_layout.tsx`**: Berfungsi sebagai pembungkus (*layout wrapper*) yang mengatur kerangka navigasi bagi seluruh berkas halaman di dalam direktori yang sama beserta sub-direktorinya. Di dalam berkas ini pengembang menentukan jenis navigator yang digunakan—seperti `<Stack>` pada `app/_layout.tsx` atau `<Tabs>` pada `app/(tabs)/_layout.tsx`—serta menyisipkan global state provider agar data dapat diakses oleh seluruh layar di bawahnya.
+* **Berkas `index.tsx`**: Berfungsi sebagai halaman utama (*entry point* atau rute akar) yang akan ditampilkan pertama kali ketika pengguna mengakses direktori tempat berkas tersebut berada. Sebagai contoh, berkas `app/index.tsx` maupun `app/(tabs)/index.tsx` akan otomatis dipetakan ke jalur rute utama `/` tanpa menyertakan kata "index" pada URL rutenya.
+* **Berkas Halaman Lainnya**: Berfungsi membentuk rute-rute tambahan sesuai dengan nama berkas yang diberikan. Berkas bernama statis seperti `profil.tsx` akan membentuk rute statis `/profil`, berkas dengan tanda kurung siku seperti `[id].tsx` membentuk rute dinamis untuk menangkap parameter unik dari URL, sedangkan berkas khusus `+not-found.tsx` berperan sebagai halaman cadangan (*fallback*) apabila pengguna mengakses jalur rute yang tidak tersedia.
+
+Cara struktur folder dan berkas menentukan rute bekerja melalui pemetaan langsung jalur direktori menjadi segmen *URL path*. Nama setiap sub-folder di dalam `app/` akan menjadi awalan jalur rute (misalnya folder `makanan/` menghasilkan segmen `/makanan`), lalu diikuti oleh nama berkas tanpa ekstensi sebagai ujung rutenya (misalnya `makanan/[id].tsx` diakses melalui `/makanan/1`), sementara `index.tsx` merujuk langsung pada jalur folder induknya. Pengecualian berlaku untuk folder yang namanya diapit tanda kurung biasa seperti `(tabs)`, karena folder tersebut berfungsi sebagai *route group* untuk mengelompokkan beberapa halaman ke dalam satu navigator Tab tanpa menambahkan nama folder `(tabs)` ke dalam alamat URL rutenya.
