@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   Alert,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,6 +14,17 @@ import { jarak, warna } from '@/constants/theme';
 
 export default function ProfilScreen() {
   const [notifikasiPromo, setNotifikasiPromo] = useState(true);
+  const [infoAktif, setInfoAktif] = useState<{
+    judul: string;
+    isi: string;
+  } | null>(null);
+
+  const tampilkanInfo = (judul: string, isi: string) => {
+    setInfoAktif({ judul, isi });
+    if (Platform.OS !== 'web') {
+      Alert.alert(judul, isi);
+    }
+  };
 
   return (
     <ScrollView style={styles.layar} contentContainerStyle={styles.konten}>
@@ -50,7 +62,7 @@ export default function ProfilScreen() {
         <Pressable
           style={styles.barisMenu}
           onPress={() =>
-            Alert.alert(
+            tampilkanInfo(
               'Alamat Tersimpan',
               'Jl. Brigjen Dharsono No. 12, Kedawung, Cirebon'
             )
@@ -66,7 +78,7 @@ export default function ProfilScreen() {
         <Pressable
           style={[styles.barisMenu, { borderBottomWidth: 0 }]}
           onPress={() =>
-            Alert.alert(
+            tampilkanInfo(
               'Tentang Aplikasi',
               'RasaNusantara v1.0.0\nAplikasi Katalog & Pemesanan Makanan berbasis React Native dan Expo Router.'
             )
@@ -83,6 +95,13 @@ export default function ProfilScreen() {
           <Ionicons name="chevron-forward" size={18} color={warna.teksRedup} />
         </Pressable>
       </View>
+
+      {infoAktif && (
+        <View style={styles.kartuInfo}>
+          <Text style={styles.judulInfo}>{infoAktif.judul}</Text>
+          <Text style={styles.isiInfo}>{infoAktif.isi}</Text>
+        </View>
+      )}
     </ScrollView>
   );
 }
@@ -160,5 +179,23 @@ const styles = StyleSheet.create({
   teksMenu: {
     fontSize: 14,
     color: warna.teks,
+  },
+  kartuInfo: {
+    backgroundColor: warna.primerMuda,
+    borderRadius: 12,
+    padding: jarak.md,
+    borderWidth: 1,
+    borderColor: '#fed7aa',
+    gap: 4,
+  },
+  judulInfo: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: warna.primer,
+  },
+  isiInfo: {
+    fontSize: 13,
+    color: warna.teks,
+    lineHeight: 19,
   },
 });

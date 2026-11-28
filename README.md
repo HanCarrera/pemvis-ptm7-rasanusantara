@@ -80,7 +80,6 @@ ptm7/
 ├── expo-env.d.ts              # Deklarasi lingkungan Expo TypeScript
 ├── package.json               # Konfigurasi dependensi dan scripts npm
 ├── tsconfig.json              # Konfigurasi TypeScript dan path mapping
-├── DOKUMENTASI_TUGAS.md       # Teori dan jawaban akademik PTM 7
 └── README.md                  # Dokumentasi proyek
 ```
 

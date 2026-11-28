@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import {
   Alert,
   Image,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,6 +19,7 @@ export default function DetailMakananScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { tambahKeKeranjang } = useCart();
+  const [ditambahkan, setDitambahkan] = useState(false);
 
   const makanan = DATA_MAKANAN.find((item) => item.id === id);
 
@@ -33,17 +36,25 @@ export default function DetailMakananScreen() {
 
   const tanganiTambahKeranjang = () => {
     tambahKeKeranjang(makanan);
-    Alert.alert(
-      'Berhasil Ditambahkan',
-      `${makanan.nama} telah dimasukkan ke dalam keranjang.`,
-      [
-        { text: 'Lanjut Belanja', style: 'cancel' },
-        {
-          text: 'Lihat Keranjang',
-          onPress: () => router.push('/(tabs)/keranjang'),
-        },
-      ]
-    );
+    setDitambahkan(true);
+    if (Platform.OS !== 'web') {
+      Alert.alert(
+        'Berhasil Ditambahkan',
+        `${makanan.nama} telah dimasukkan ke dalam keranjang.`,
+        [
+          { text: 'Lanjut Belanja', style: 'cancel' },
+          {
+            text: 'Lihat Keranjang',
+            onPress: () => router.push('/(tabs)/keranjang'),
+          },
+        ]
+      );
+    }
+  };
+
+  const tanganiCheckoutLangsung = () => {
+    tambahKeKeranjang(makanan);
+    router.push('/checkout');
   };
 
   return (
@@ -62,9 +73,27 @@ export default function DetailMakananScreen() {
       <Text style={styles.labelDeskripsi}>Deskripsi Menu</Text>
       <Text style={styles.deskripsi}>{makanan.deskripsi}</Text>
 
+      {ditambahkan && (
+        <View style={styles.notifikasiSukses}>
+          <Text style={styles.teksNotifikasi}>
+            {makanan.nama} berhasil ditambahkan ke keranjang.
+          </Text>
+          <Pressable onPress={() => router.push('/(tabs)/keranjang')}>
+            <Text style={styles.tautanKeranjang}>Lihat Keranjang</Text>
+          </Pressable>
+        </View>
+      )}
+
       <View style={styles.grupTombol}>
         <Pressable style={styles.tombolUtama} onPress={tanganiTambahKeranjang}>
           <Text style={styles.teksTombolUtama}>+ Tambah ke Keranjang</Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.tombolCheckout}
+          onPress={tanganiCheckoutLangsung}
+        >
+          <Text style={styles.teksTombolUtama}>Pesan Langsung (Checkout)</Text>
         </Pressable>
 
         <Pressable style={styles.tombolSekunder} onPress={() => router.back()}>
@@ -143,8 +172,37 @@ const styles = StyleSheet.create({
     marginTop: 16,
     gap: 10,
   },
+  notifikasiSukses: {
+    backgroundColor: '#dcfce7',
+    borderWidth: 1,
+    borderColor: '#86efac',
+    borderRadius: 10,
+    padding: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+  },
+  teksNotifikasi: {
+    flex: 1,
+    color: '#166534',
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  tautanKeranjang: {
+    color: warna.sukses,
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
   tombolUtama: {
     backgroundColor: warna.primer,
+    paddingVertical: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  tombolCheckout: {
+    backgroundColor: warna.sukses,
     paddingVertical: 14,
     borderRadius: 10,
     alignItems: 'center',
